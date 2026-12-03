@@ -1,4 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { registerSummarizeTargetStatusPrompt } from "./prompts/summarize-target-status.js";
+import { registerStatusGuideResource } from "./resources/status-guide.js";
 import { registerTools } from "./tools/index.js";
 
 export function createServer(): McpServer {
@@ -8,5 +10,7 @@ export function createServer(): McpServer {
   });
 
   registerTools(server);
+  registerStatusGuideResource(server);
+  registerSummarizeTargetStatusPrompt(server);
   return server;
 }

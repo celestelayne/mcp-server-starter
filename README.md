@@ -1,6 +1,6 @@
 # MCP Server Starter
 
-A TypeScript starter for a local Model Context Protocol (MCP) server. It uses the official MCP TypeScript SDK v2 and stdio, so an MCP client launches it as a child process. The example tools, `greet` and `check_target_status`, validate their inputs with Zod and need no credentials or external services.
+A TypeScript starter for a local Model Context Protocol (MCP) server. It uses the official MCP TypeScript SDK v2 and stdio, so an MCP client launches it as a child process. It includes two example tools, a read-only resource, and a reusable prompt. The examples need no credentials or external services.
 
 ## Quick start
 
@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm test
 ```
 
-The test builds the server, launches it over stdio, and checks tool discovery, a successful call, and invalid input. To launch the built server directly, run `node dist/index.js`. It waits for an MCP client on stdin.
+The test builds the server, launches it over stdio, and checks tool calls, resource reads, prompt rendering, and input validation. To launch the built server directly, run `node dist/index.js`. It waits for an MCP client on stdin.
 
 ## Try it with MCP Inspector
 
@@ -30,7 +30,13 @@ Switch to the **Tools** tab and select `greet`. Enter `Ada` in the **name** fiel
 
 ![MCP Inspector Tools tab showing the greet tool and its required name field](docs/images/inspector-greet-tool.png)
 
-You can also call the tool without the browser:
+The status examples show how the three MCP capabilities fit together.
+
+1. In **Tools**, run `check_target_status` with `target` set to `example-service`. The stubbed adapter returns `healthy: true`.
+2. In **Resources**, read `status://guide` for a Markdown explanation of the result fields.
+3. In **Prompts**, render `summarize_target_status` with the same target. Inspector shows the generated message. An MCP host can send that message to a model to request the tool call and summary.
+
+You can also call `greet` without the browser:
 
 ```sh
 npx @modelcontextprotocol/inspector --cli node dist/index.js \
@@ -50,7 +56,9 @@ src/
     greet.ts     # Example tool with its schema and handler
     check-target-status.ts # Example tool that calls an adapter
   resources/     # Data exposed to clients by URI
+    status-guide.ts # Read-only guide at status://guide
   prompts/       # Reusable prompt templates
+    summarize-target-status.ts # Status summary prompt
   adapters/      # API, database, and filesystem access
     status.ts    # Example adapter with a stubbed response
 tests/
@@ -61,11 +69,11 @@ To add a tool, follow `src/tools/greet.ts` and keep the schema and handler in th
 
 Place resource and prompt definitions in their matching folders and wire them into `src/server.ts`. Reserve stdout for MCP messages and send diagnostics to stderr.
 
-Try `check_target_status` in Inspector with a target such as `example-service`. It calls `fetchStatusData` in `src/adapters/status.ts`, which returns a stubbed `healthy: true` result. The tool writes adapter errors to stderr and returns a short error message to the client.
+`check_target_status` calls `fetchStatusData` in `src/adapters/status.ts`. The tool writes adapter errors to stderr and returns a short error message to the client.
 
 ## Use as a GitHub template
 
-Select **Use this template** on the GitHub repository and create a new repository. Update the package and server names in `package.json` and `src/server.ts`. Replace the example tools with your own primitives and update the smoke test.
+Select **Use this template** on the GitHub repository and create a new repository. Update the package and server names in `package.json` and `src/server.ts`. Replace the examples with your own primitives and update the smoke test.
 
 ## Checks
 

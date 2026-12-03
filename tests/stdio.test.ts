@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { expect, test } from "vitest";
 
-test("discovers and calls the example tools over stdio", async () => {
+test("discovers and uses the example MCP capabilities over stdio", async () => {
   const client = new Client({ name: "starter-smoke-test", version: "0.1.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -52,6 +52,46 @@ test("discovers and calls the example tools over stdio", async () => {
       arguments: { target: " " },
     });
     expect(invalidStatus.isError).toBe(true);
+
+    const { resources } = await client.listResources();
+    expect(resources.map(({ uri }) => uri)).toContain("status://guide");
+
+    const guide = await client.readResource({ uri: "status://guide" });
+    expect(guide.contents).toEqual([
+      {
+        uri: "status://guide",
+        mimeType: "text/markdown",
+        text: expect.stringContaining("The starter uses stubbed data."),
+      },
+    ]);
+
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map(({ name }) => name)).toContain(
+      "summarize_target_status",
+    );
+
+    const prompt = await client.getPrompt({
+      name: "summarize_target_status",
+      arguments: { target: " example-service " },
+    });
+    expect(prompt.messages).toEqual([
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: expect.stringContaining(
+            'Call check_target_status for "example-service"',
+          ),
+        },
+      },
+    ]);
+
+    await expect(
+      client.getPrompt({
+        name: "summarize_target_status",
+        arguments: { target: " " },
+      }),
+    ).rejects.toThrow();
   } finally {
     await client.close();
   }
