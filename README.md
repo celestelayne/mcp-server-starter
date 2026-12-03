@@ -1,6 +1,6 @@
 # MCP Server Starter
 
-A TypeScript starter for a local Model Context Protocol (MCP) server. It uses the official MCP TypeScript SDK v2 and stdio, so an MCP client launches it as a child process. The example `greet` tool validates its input with Zod and needs no credentials or external services.
+A TypeScript starter for a local Model Context Protocol (MCP) server. It uses the official MCP TypeScript SDK v2 and stdio, so an MCP client launches it as a child process. The example tools, `greet` and `check_target_status`, validate their inputs with Zod and need no credentials or external services.
 
 ## Quick start
 
@@ -22,7 +22,13 @@ pnpm build
 npx @modelcontextprotocol/inspector node dist/index.js
 ```
 
-Open the URL printed by the Inspector, select **Connect**, and list tools in the **Tools** tab. Choose `greet` and set `name` to `Ada`. The response is `Hello, Ada!`.
+Open the URL printed by the Inspector and connect to the server from the **Servers** tab.
+
+![MCP Inspector Servers tab showing node dist/index.js connected over stdio](docs/images/inspector-connected.png)
+
+Switch to the **Tools** tab and select `greet`. Enter `Ada` in the **name** field and select **Execute Tool**. The response is `Hello, Ada!`.
+
+![MCP Inspector Tools tab showing the greet tool and its required name field](docs/images/inspector-greet-tool.png)
 
 You can also call the tool without the browser:
 
@@ -37,20 +43,29 @@ See the [MCP Inspector documentation](https://github.com/modelcontextprotocol/in
 
 ```text
 src/
-  index.ts       Launches the server over stdio
-  server.ts      Creates the server and registers primitives
-  tools/         Callable operations such as greet
-  resources/     Data exposed to clients by URI
-  prompts/       Reusable prompt templates
+  index.ts       # Entry point: boots stdio transport
+  server.ts      # Server factory: registers all capabilities
+  tools/         # Callable operations such as greet
+    index.ts     # Registers all tools
+    greet.ts     # Example tool with its schema and handler
+    check-target-status.ts # Example tool that calls an adapter
+  resources/     # Data exposed to clients by URI
+  prompts/       # Reusable prompt templates
+  adapters/      # API, database, and filesystem access
+    status.ts    # Example adapter with a stubbed response
 tests/
   stdio.test.ts  Exercises the compiled server through an MCP client
 ```
 
-To add a primitive, put its definition in the matching folder and register it from `src/server.ts`. Use `src/tools/greet.ts` as the pattern for tool registration and input validation. Reserve stdout for MCP messages and send diagnostics to stderr.
+To add a tool, follow `src/tools/greet.ts` and keep the schema and handler in the tool's own file. Export its registration function and call it from `registerTools` in `src/tools/index.ts`. The server factory calls `registerTools` when it creates the server.
+
+Place resource and prompt definitions in their matching folders and wire them into `src/server.ts`. Reserve stdout for MCP messages and send diagnostics to stderr.
+
+Try `check_target_status` in Inspector with a target such as `example-service`. It calls `fetchStatusData` in `src/adapters/status.ts`, which returns a stubbed `healthy: true` result. The tool writes adapter errors to stderr and returns a short error message to the client.
 
 ## Use as a GitHub template
 
-Select **Use this template** on the GitHub repository and create a new repository. Update the package and server names in `package.json` and `src/server.ts`. Replace the greeting example with your own primitives and update the smoke test.
+Select **Use this template** on the GitHub repository and create a new repository. Update the package and server names in `package.json` and `src/server.ts`. Replace the example tools with your own primitives and update the smoke test.
 
 ## Checks
 
