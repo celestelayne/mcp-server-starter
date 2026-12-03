@@ -4,6 +4,7 @@
 
 - Keep stdio startup in `src/index.ts` and server composition in `src/server.ts`.
 - Organize MCP definitions under `src/tools/`, `src/resources/`, and `src/prompts/`. Keep each definition and its registration together.
+- Call each tool's registration function from `registerTools` in `src/tools/index.ts`.
 - Use the official MCP SDK and Zod at the protocol boundary. Prefer small, focused TypeScript functions.
 - Reserve stdout for the stdio protocol. Write diagnostics to stderr.
 - Keep the starter generic. Put app-specific data, credentials, and workflows in the generated project.

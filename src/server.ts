@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { registerGreetTool } from "./tools/greet.js";
+import { registerTools } from "./tools/index.js";
 
 export function createServer(): McpServer {
   const server = new McpServer({
@@ -7,6 +7,6 @@ export function createServer(): McpServer {
     version: "0.1.0",
   });
 
-  registerGreetTool(server);
+  registerTools(server);
   return server;
 }
